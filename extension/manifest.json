@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Ad Mute for Netflix",
-  "version": "0.3.0",
+  "name": "QuietSync",
+  "version": "0.3.1",
   "description": "Mutes the Netflix web player while an ad is playing and unmutes when the show returns. Not affiliated with Netflix.",
   "permissions": ["storage", "contextMenus"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Ad Mute: on (click to turn off)",
+    "default_title": "QuietSync: on (click to turn off)",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

@@ -20,13 +20,18 @@ const URL = "https://www.netflix.com/watch/12345";
 let context, worker, userDataDir;
 
 before(async () => {
-  userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ad-mute-test-"));
+  userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "quietsync-test-"));
   context = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium", // full Chromium: the headless shell cannot load extensions
     args: [
       `--disable-extensions-except=${EXT}`,
       `--load-extension=${EXT}`,
       "--autoplay-policy=no-user-gesture-required", // let the fake player play() unmuted
+      // Every page request is answered locally by context.route() below, but Chromium
+      // still opens connections to the host on its own (preconnect). Keep the test
+      // browser off the real network so it never contacts Netflix.
+      "--no-proxy-server",
+      "--host-resolver-rules=MAP * ~NOTFOUND",
     ],
   });
   await context.route("https://www.netflix.com/**", (route) =>
@@ -43,13 +48,13 @@ after(async () => {
 beforeEach(async () => {
   for (const p of context.pages()) await p.close();
   await worker.evaluate(() => chrome.storage.local.set({ enabled: true, debug: false }));
-  await worker.evaluate(() => self.adMute.setEnabled(true));
+  await worker.evaluate(() => self.quietSync.setEnabled(true));
 });
 
 async function openPlayer() {
   const page = await context.newPage();
   await page.goto(URL);
-  await page.waitForFunction(() => document.querySelector("[data-ad-mute-pill]"));
+  await page.waitForFunction(() => document.querySelector("[data-quietsync-pill]"));
   return page;
 }
 
@@ -80,11 +85,11 @@ const badge = () =>
 test("mutes every player during an ad and unmutes after", async () => {
   const page = await openPlayer();
   await eventually(muted(page), [false, false]);
-  await eventually(pill(page), "ad-mute: on (2 players)");
+  await eventually(pill(page), "QuietSync: on (2 players)");
 
   await page.evaluate(() => fake.showAd(1, 3));
   await eventually(muted(page), [true, true]);
-  await eventually(pill(page), "ad-mute: AD, muted (2 players)");
+  await eventually(pill(page), "QuietSync: AD, muted (2 players)");
   await eventually(badge, "AD");
 
   await page.evaluate(() => fake.endAd());
@@ -133,19 +138,19 @@ test("turning it off unmutes and shows OFF; turning it on mutes again", async ()
   await page.evaluate(() => fake.showAd());
   await eventually(muted(page), [true, true]);
 
-  const now = await worker.evaluate(() => self.adMute.toggleEnabled());
+  const now = await worker.evaluate(() => self.quietSync.toggleEnabled());
   assert.equal(now, false);
   await eventually(muted(page), [false, false]);
   await eventually(badge, "OFF");
   await eventually(pill(page), null);
 
-  await worker.evaluate(() => self.adMute.toggleEnabled());
+  await worker.evaluate(() => self.quietSync.toggleEnabled());
   await eventually(muted(page), [true, true]);
   await eventually(badge, "AD");
 });
 
 test("when off before the page loads, it never mutes", async () => {
-  await worker.evaluate(() => self.adMute.setEnabled(false));
+  await worker.evaluate(() => self.quietSync.setEnabled(false));
   const page = await context.newPage();
   await page.goto(URL);
   await page.evaluate(() => fake.showAd());
@@ -156,7 +161,7 @@ test("when off before the page loads, it never mutes", async () => {
 
 test("clicking the pill hides it", async () => {
   const page = await openPlayer();
-  await page.click("[data-ad-mute-pill]");
+  await page.click("[data-quietsync-pill]");
   await page.evaluate(() => fake.showAd());
   await eventually(muted(page), [true, true]); // still mutes
   assert.equal(await pill(page)(), null);

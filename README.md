@@ -1,6 +1,6 @@
-# Ad Mute for Netflix
+# QuietSync
 
-A small Chrome extension that mutes Netflix in the browser while an ad is playing and unmutes when the show comes back.
+QuietSync is a small Chrome extension that mutes Netflix in the browser while an ad is playing and unmutes when the show comes back.
 
 It does not block, skip or hide ads. It only turns the sound off for their duration. Not affiliated with Netflix.
 
