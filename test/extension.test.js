@@ -23,6 +23,8 @@ before(async () => {
   userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "quietsync-test-"));
   context = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium", // full Chromium: the headless shell cannot load extensions
+    // Optional: point at an already-installed Chromium instead of Playwright's own.
+    executablePath: process.env.CHROMIUM_PATH || undefined,
     args: [
       `--disable-extensions-except=${EXT}`,
       `--load-extension=${EXT}`,
