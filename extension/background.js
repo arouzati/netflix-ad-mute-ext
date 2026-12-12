@@ -1,4 +1,4 @@
-// Ad Mute for Netflix: background service worker.
+// QuietSync: background service worker.
 //
 // - Toolbar click turns the extension on and off (saved in chrome.storage.local,
 //   so it survives a browser restart).
@@ -32,7 +32,7 @@ async function applyGlobalBadge(enabled) {
   await chrome.action.setBadgeText({ text: enabled ? "" : "OFF" });
   await chrome.action.setBadgeBackgroundColor({ color: "#5f6368" });
   await chrome.action.setTitle({
-    title: enabled ? "Ad Mute: on (click to turn off)" : "Ad Mute: off (click to turn on)",
+    title: enabled ? "QuietSync: on (click to turn off)" : "QuietSync: off (click to turn on)",
   });
 }
 
@@ -46,10 +46,10 @@ const BADGES = {
 function titleFor(state, players) {
   const p = `${players} player${players === 1 ? "" : "s"}`;
   switch (state) {
-    case "ad": return `Ad Mute: ad playing, muted ${p} (click to turn off)`;
-    case "on": return `Ad Mute: on, watching ${p} (click to turn off)`;
-    case "off": return "Ad Mute: off (click to turn on)";
-    default: return "Ad Mute: on, no video yet (click to turn off)";
+    case "ad": return `QuietSync: ad playing, muted ${p} (click to turn off)`;
+    case "on": return `QuietSync: on, watching ${p} (click to turn off)`;
+    case "off": return "QuietSync: off (click to turn on)";
+    default: return "QuietSync: on, no video yet (click to turn off)";
   }
 }
 
@@ -94,4 +94,4 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 });
 
 // Exposed for the automated tests, which cannot click the toolbar.
-self.adMute = { toggleEnabled, setEnabled, getSettings };
+self.quietSync = { toggleEnabled, setEnabled, getSettings };

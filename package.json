@@ -1,6 +1,6 @@
 {
-  "name": "ad-mute-for-netflix",
-  "version": "0.3.0",
+  "name": "quietsync",
+  "version": "0.3.1",
   "private": true,
   "description": "Chrome extension that mutes the Netflix web player during ads. The extension itself is in extension/; this file is only for the tests.",
   "scripts": {

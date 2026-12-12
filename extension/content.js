@@ -1,4 +1,4 @@
-// Ad Mute for Netflix: mutes the Netflix web player while an ad is playing.
+// QuietSync: mutes the Netflix web player while an ad is playing.
 //
 // How it decides an ad is on: it looks for Netflix's own "Ad 1 of 5" badge text
 // anywhere on the page. That is layout-independent on purpose, since Netflix's
@@ -33,7 +33,7 @@ let lastReported = "";
 let timer = null;
 
 function log(...args) {
-  if (debug) console.log("[ad-mute]", ...args);
+  if (debug) console.log("[QuietSync]", ...args);
 }
 
 function isAdPlaying() {
@@ -47,8 +47,8 @@ function showStatus(text, isAd) {
     pill.style.cssText =
       "position:fixed;top:8px;left:8px;z-index:2147483647;padding:4px 8px;border-radius:6px;" +
       "font:12px/1.3 -apple-system,system-ui,sans-serif;color:#fff;cursor:pointer;opacity:.85";
-    pill.title = "Ad Mute for Netflix (click to hide)";
-    pill.dataset.adMutePill = "";
+    pill.title = "QuietSync (click to hide)";
+    pill.dataset.quietsyncPill = "";
     pill.addEventListener("click", () => {
       pillHidden = true;
       pill.remove();
@@ -96,7 +96,7 @@ function flagSuspectVideos(videos) {
       .filter((s) => s && s.length < 80 && (/\bads?\b/i.test(s) || /\d+\s*(of|\/)\s*\d+/i.test(s)))
       .slice(0, 10);
     console.warn(
-      `[ad-mute] A ${Math.round(d)}s video is playing but no ad badge matched. ` +
+      `[QuietSync] A ${Math.round(d)}s video is playing but no ad badge matched. ` +
         "If this is an ad, Netflix may have changed the badge text. Lines that look close:",
       candidates.length ? candidates : "(none)"
     );
@@ -132,12 +132,12 @@ function check() {
         mutedByUs.add(v);
       }
     }
-    showStatus(`ad-mute: AD, muted (${players})`, true);
+    showStatus(`QuietSync: AD, muted (${players})`, true);
     report("ad", videos.length);
   } else {
     // Only undo our own mutes. If you muted the player yourself, it stays muted.
     releaseOurMutes();
-    showStatus(`ad-mute: on (${players})`, false);
+    showStatus(`QuietSync: on (${players})`, false);
     report("on", videos.length);
     if (debug) flagSuspectVideos(videos);
   }
@@ -153,7 +153,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.enabled) enabled = changes.enabled.newValue !== false;
   if (changes.debug) {
     debug = !!changes.debug.newValue;
-    console.log(`[ad-mute] debug logging ${debug ? "on" : "off"}`);
+    console.log(`[QuietSync] debug logging ${debug ? "on" : "off"}`);
   }
   check();
 });
