@@ -1,0 +1,12 @@
+{
+  "name": "ad-mute-for-netflix",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Chrome extension that mutes the Netflix web player during ads. The extension itself is in extension/; this file is only for the tests.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

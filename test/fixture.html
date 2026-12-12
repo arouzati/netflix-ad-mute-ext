@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Fake player</title><link rel="icon" href="data:,"></head>
+<body>
+  <!-- Stand-in for the Netflix player page. Tests drive it through window.fake. -->
+  <h1>Some Show: Season 1</h1>
+  <div id="overlay"></div>
+  <video id="show"></video>
+  <video id="ad"></video>
+  <script>
+    window.fake = {
+      setOverlay(text) { document.getElementById("overlay").textContent = text; },
+      showAd(n = 1, of = 3) { this.setOverlay(`Ad ${n} of ${of}`); },
+      endAd() { this.setOverlay(""); },
+      muted() { return [...document.querySelectorAll("video")].map((v) => v.muted); },
+      // Play a real silent clip of the given length in a player. (Faking `duration`
+      // from the page would not work: the content script sees the element from its
+      // own isolated JavaScript world, where page-side overrides are invisible.)
+      async fakePlaying(id, seconds) {
+        const rate = 8000, n = rate * seconds;
+        const buf = new DataView(new ArrayBuffer(44 + n));
+        const str = (o, s) => [...s].forEach((c, i) => buf.setUint8(o + i, c.charCodeAt(0)));
+        str(0, "RIFF"); buf.setUint32(4, 36 + n, true); str(8, "WAVEfmt ");
+        buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+        buf.setUint32(24, rate, true); buf.setUint32(28, rate, true);
+        buf.setUint16(32, 1, true); buf.setUint16(34, 8, true);
+        str(36, "data"); buf.setUint32(40, n, true);
+        for (let i = 0; i < n; i++) buf.setUint8(44 + i, 128); // 8-bit silence
+        const v = document.getElementById(id);
+        v.src = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+        await v.play();
+      },
+      pillText() {
+        const p = document.querySelector("[data-ad-mute-pill]");
+        return p ? p.textContent : null;
+      },
+    };
+  </script>
+</body>
+</html>
